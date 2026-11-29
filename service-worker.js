@@ -1,8 +1,8 @@
-const CACHE_NAME = 'linkvault-shell-v8';
+const CACHE_NAME = 'linkvault-shell-v9';
 const APP_SHELL = [
   './',
   './index.html',
-  './style.css',
+  './style.css?v=mobile-fade-9',
   './script.js',
   './supabase.js',
   './manifest.webmanifest',
