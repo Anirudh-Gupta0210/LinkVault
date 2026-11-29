@@ -191,7 +191,8 @@ h1 span { color: var(--green); }
 .link-card:nth-child(3n + 3) .card-cover.no-cover { background: #e5ebf0; }
 .link-card:nth-child(3n + 3) .cover-fallback-copy { color: #506c84; }
 .link-card:nth-child(3n + 3) .cover-fallback-copy small { color: #59748e; }
-.card-top { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card-top, .card-copy, .card-footer { position: relative; z-index: 1; }
 .favicon-wrap { display: grid; width: 36px; height: 36px; flex: none; place-items: center; overflow: hidden; border: 1px solid #e3e0d7; border-radius: 3px; background: #f4f2eb; }
 .favicon-wrap img { width: 20px; height: 20px; object-fit: contain; }
 .favicon-fallback { color: var(--green-deep); font: 22px var(--font-display); }
