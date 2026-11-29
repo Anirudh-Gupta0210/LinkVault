@@ -1,0 +1,215 @@
+(() => {
+  'use strict';
+
+  const form = document.querySelector('#link-form');
+  const nameInput = document.querySelector('#link-name');
+  const urlInput = document.querySelector('#link-url');
+  const addButton = document.querySelector('#add-button');
+  const searchInput = document.querySelector('#search-input');
+  const linksGrid = document.querySelector('#links-grid');
+  const emptyState = document.querySelector('#empty-state');
+  const emptyTitle = document.querySelector('#empty-title');
+  const emptyCopy = document.querySelector('#empty-copy');
+  const emptyAction = document.querySelector('#empty-action');
+  const linkCount = document.querySelector('#link-count');
+  const resultsLabel = document.querySelector('#results-label');
+  const syncStatus = document.querySelector('#sync-status');
+  const syncLabel = document.querySelector('#sync-label');
+  const toastRegion = document.querySelector('#toast-region');
+
+  let links = [];
+  let client = null;
+  let realtimeChannel = null;
+  let loadFailed = false;
+
+  document.querySelector('#footer-year').textContent = new Date().getFullYear();
+
+  function notify(message, isError = false) {
+    const toast = document.createElement('div');
+    toast.className = `toast${isError ? ' error' : ''}`;
+    toast.textContent = message;
+    toastRegion.append(toast);
+    window.setTimeout(() => {
+      toast.classList.add('hide');
+      window.setTimeout(() => toast.remove(), 220);
+    }, 3400);
+  }
+
+  function setStatus(message, state = '') {
+    syncLabel.textContent = message;
+    syncStatus.className = `sync-status ${state}`.trim();
+  }
+
+  function normalizeUrl(value) {
+    const candidate = value.trim();
+    if (!candidate) throw new Error('Enter a website URL.');
+    const withProtocol = /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(candidate)
+      ? candidate
+      : `https://${candidate}`;
+    let parsed;
+    try { parsed = new URL(withProtocol); } catch { throw new Error('That URL doesn’t look right. Check it and try again.'); }
+    if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname.includes('.')) {
+      throw new Error('Enter a valid website address, like example.com.');
+    }
+    return parsed.href;
+  }
+
+  function domainOf(url) {
+    try { return new URL(url).hostname.replace(/^www\./i, ''); } catch { return url; }
+  }
+
+  function faviconUrl(url) {
+    try {
+      const host = new URL(url).hostname;
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+    } catch { return ''; }
+  }
+
+  function escapeText(value) {
+    const span = document.createElement('span');
+    span.textContent = value;
+    return span.innerHTML;
+  }
+
+  function render() {
+    const query = searchInput.value.trim().toLowerCase();
+    const filtered = links.filter((link) => `${link.name} ${link.url}`.toLowerCase().includes(query));
+    linkCount.textContent = String(links.length);
+    resultsLabel.textContent = query ? `${filtered.length} result${filtered.length === 1 ? '' : 's'}` : '';
+    linksGrid.replaceChildren();
+
+    filtered.forEach((link, index) => {
+      const card = document.createElement('article');
+      card.className = 'link-card';
+      card.style.animationDelay = `${Math.min(index * 35, 280)}ms`;
+      const favicon = faviconUrl(link.url);
+      const dateText = link.created_at
+        ? new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(link.created_at))
+        : 'Saved';
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="favicon-wrap">${favicon ? `<img src="${escapeText(favicon)}" alt="" loading="lazy">` : ''}<span class="favicon-fallback" ${favicon ? 'hidden' : ''}>${escapeText((link.name || '?').trim().charAt(0).toUpperCase())}</span></span>
+          <div class="card-actions">
+            <button class="icon-button open" type="button" aria-label="Open ${escapeText(link.name)} in a new tab" title="Open link" data-action="open" data-id="${escapeText(String(link.id))}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 3.5h5v5m-.5-4.5-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 10.5v4A1.5 1.5 0 0 1 13.5 16h-9A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+            <button class="icon-button delete" type="button" aria-label="Delete ${escapeText(link.name)}" title="Delete link" data-action="delete" data-id="${escapeText(String(link.id))}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 6h11m-9.5 0 .7 10h7.6L15 6M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="card-copy"><h3 title="${escapeText(link.name)}">${escapeText(link.name)}</h3><span class="card-domain" title="${escapeText(link.url)}">${escapeText(domainOf(link.url))}</span></div>
+        <div class="card-footer"><span>${escapeText(dateText)}</span><span class="visit-label">Visit site ↗</span></div>`;
+      const image = card.querySelector('img');
+      if (image) image.addEventListener('error', () => { image.remove(); card.querySelector('.favicon-fallback').hidden = false; }, { once: true });
+      linksGrid.append(card);
+    });
+
+    const noLinks = links.length === 0;
+    const noMatches = !noLinks && filtered.length === 0;
+    emptyState.hidden = filtered.length !== 0;
+    linksGrid.hidden = filtered.length === 0;
+    if (noMatches) {
+      emptyTitle.textContent = 'No matches yet.';
+      emptyCopy.textContent = 'Try another name or URL and we’ll look through the whole collection.';
+      emptyAction.hidden = true;
+    } else if (noLinks && loadFailed) {
+      emptyTitle.textContent = 'We couldn’t reach the vault.';
+      emptyCopy.textContent = 'Check the Supabase settings in supabase.js and your connection, then refresh the page.';
+      emptyAction.hidden = true;
+    } else {
+      emptyTitle.textContent = 'A fresh start.';
+      emptyCopy.textContent = 'Your collection is waiting for its first good link. Add one above and it’ll be here for everyone.';
+      emptyAction.hidden = false;
+    }
+  }
+
+  async function loadLinks(showLoading = true) {
+    if (showLoading) setStatus('Loading shared links', 'loading');
+    const { data, error } = await client.from('links').select('id, name, url, created_at').order('created_at', { ascending: false });
+    if (error) {
+      loadFailed = true;
+      setStatus('Could not sync · check setup', 'error');
+      render();
+      console.error('LinkVault fetch failed:', error.message);
+      return;
+    }
+    loadFailed = false;
+    links = data || [];
+    setStatus('Everyone is in sync', 'connected');
+    render();
+  }
+
+  function connectRealtime() {
+    realtimeChannel = client.channel('public-links-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'links' }, () => loadLinks(false))
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          setStatus('Live sync unavailable · refresh to update', 'error');
+        }
+      });
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!client) { notify('Connect Supabase first by adding your project details in supabase.js.', true); return; }
+    const name = nameInput.value.trim();
+    if (!name) { notify('Give this link a name so everyone can find it.', true); nameInput.focus(); return; }
+    let url;
+    try { url = normalizeUrl(urlInput.value); } catch (error) { notify(error.message, true); urlInput.focus(); return; }
+
+    addButton.disabled = true;
+    addButton.querySelector('span').textContent = 'Saving…';
+    const { error } = await client.from('links').insert({ name, url });
+    addButton.disabled = false;
+    addButton.querySelector('span').textContent = 'Add link';
+    if (error) {
+      notify(error.message.includes('row-level security') ? 'Supabase blocked this change. Check the public insert policy in README.md.' : 'Could not save this link. Check your connection and try again.', true);
+      console.error('LinkVault insert failed:', error.message);
+      return;
+    }
+    form.reset();
+    nameInput.focus();
+    notify('Link added to the shared vault.');
+    await loadLinks(false);
+  });
+
+  searchInput.addEventListener('input', render);
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault(); searchInput.focus(); searchInput.select();
+    }
+  });
+
+  linksGrid.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const link = links.find((item) => String(item.id) === button.dataset.id);
+    if (!link) return;
+    if (button.dataset.action === 'open') {
+      window.open(link.url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (button.dataset.action === 'delete') {
+      button.disabled = true;
+      const { error } = await client.from('links').delete().eq('id', link.id);
+      if (error) {
+        button.disabled = false;
+        notify('Could not delete this link. Check your connection and try again.', true);
+        console.error('LinkVault delete failed:', error.message);
+        return;
+      }
+      notify('Link removed from the shared vault.');
+      await loadLinks(false);
+    }
+  });
+
+  const configReady = window.LINKVAULT_SUPABASE_URL && window.LINKVAULT_SUPABASE_ANON_KEY
+    && !window.LINKVAULT_SUPABASE_URL.includes('YOUR_PROJECT_ID')
+    && !window.LINKVAULT_SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_');
+  if (!window.supabase || !configReady) {
+    setStatus('Supabase setup needed', 'error');
+    loadFailed = true;
+    render();
+  } else {
+    client = window.supabase.createClient(window.LINKVAULT_SUPABASE_URL, window.LINKVAULT_SUPABASE_ANON_KEY);
+    loadLinks();
+    connectRealtime();
+  }
+})();
