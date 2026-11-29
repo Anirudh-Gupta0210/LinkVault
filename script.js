@@ -4,6 +4,7 @@
   const form = document.querySelector('#link-form');
   const nameInput = document.querySelector('#link-name');
   const urlInput = document.querySelector('#link-url');
+  const coverInput = document.querySelector('#link-cover-url');
   const addButton = document.querySelector('#add-button');
   const searchInput = document.querySelector('#search-input');
   const domainFilter = document.querySelector('#domain-filter');
@@ -154,6 +155,9 @@
 
     picks.forEach((link, index) => {
       const favicon = faviconUrl(link.url);
+      const coverUrl = link.cover_url ? safeHref(link.cover_url) : '';
+      const previewUrl = coverUrl && coverUrl !== '#' ? coverUrl : favicon;
+      const hasCover = Boolean(coverUrl && coverUrl !== '#');
       const card = document.createElement('a');
       card.className = `daily-card daily-card-${index + 1}`;
       card.href = safeHref(link.url);
@@ -162,7 +166,7 @@
       card.setAttribute('aria-label', `Open ${link.name} in a new tab`);
       card.innerHTML = `
         <span class="daily-number">0${index + 1}</span>
-        <span class="daily-thumb">${favicon ? `<img src="${escapeText(favicon)}" alt="" loading="lazy">` : ''}<span class="daily-initial" ${favicon ? 'hidden' : ''}>${escapeText((link.name || '?').trim().charAt(0).toUpperCase())}</span></span>
+        <span class="daily-thumb${hasCover ? ' has-cover' : ''}">${previewUrl ? `<img src="${escapeText(previewUrl)}" alt="" loading="lazy">` : ''}<span class="daily-initial" ${previewUrl ? 'hidden' : ''}>${escapeText((link.name || '?').trim().charAt(0).toUpperCase())}</span></span>
         <span class="daily-card-copy"><span class="daily-tag">RECENT FIND</span><strong>${escapeText(link.name)}</strong><small>${escapeText(domainOf(link.url))}</small></span>
         <span class="daily-arrow" aria-hidden="true">↗</span>`;
       const image = card.querySelector('img');
@@ -232,6 +236,8 @@
       card.className = 'link-card';
       card.style.animationDelay = `${Math.min(index * 35, 280)}ms`;
       const favicon = faviconUrl(link.url);
+      const coverUrl = link.cover_url ? safeHref(link.cover_url) : '';
+      const hasCover = Boolean(coverUrl && coverUrl !== '#');
       const dateText = link.created_at
         ? new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(link.created_at))
         : 'Saved';
@@ -245,6 +251,7 @@
           <form class="edit-form" data-id="${linkId}">
             <label class="edit-field">Website name<input name="name" type="text" maxlength="100" value="${escapeText(link.name)}" required></label>
             <label class="edit-field">Website URL<input name="url" type="text" value="${escapeText(link.url)}" required></label>
+            <label class="edit-field">Game cover image URL (optional)<input name="cover_url" type="url" value="${escapeText(link.cover_url || '')}" placeholder="https://…/cover.jpg"></label>
             <div class="edit-actions"><button class="save-edit" type="submit">Save changes</button><button class="cancel-edit" type="button" data-action="cancel" data-id="${linkId}">Cancel</button></div>
           </form>`;
         linksGrid.append(card);
@@ -252,6 +259,10 @@
       }
 
       card.innerHTML = `
+        <div class="card-cover ${hasCover ? 'has-cover' : 'no-cover'}">
+          ${hasCover ? `<img class="card-cover-image" src="${escapeText(coverUrl)}" alt="" loading="lazy">` : ''}
+          <div class="card-cover-fallback" aria-hidden="true"><span class="cover-fallback-copy"><strong>${escapeText((link.name || '?').trim().charAt(0).toUpperCase())}</strong><small>DAILY PLAY</small></span><span class="cover-fallback-tiles"><i></i><i></i><i></i></span></div>
+        </div>
         <div class="card-top">
           <span class="favicon-wrap">${favicon ? `<img src="${escapeText(favicon)}" alt="" loading="lazy">` : ''}<span class="favicon-fallback" ${favicon ? 'hidden' : ''}>${escapeText((link.name || '?').trim().charAt(0).toUpperCase())}</span></span>
           <div class="card-actions">
@@ -262,8 +273,14 @@
         </div>
         <div class="card-copy"><h3 title="${escapeText(link.name)}">${escapeText(link.name)}</h3><span class="card-domain" title="${escapeText(link.url)}">${escapeText(domainOf(link.url))}</span></div>
         <div class="card-footer"><span>${escapeText(dateText)}</span><a class="visit-label" href="${escapeText(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit site ↗</a></div>`;
-      const image = card.querySelector('img');
-      if (image) image.addEventListener('error', () => { image.remove(); card.querySelector('.favicon-fallback').hidden = false; }, { once: true });
+      const coverImage = card.querySelector('.card-cover-image');
+      if (coverImage) coverImage.addEventListener('error', () => {
+        coverImage.remove();
+        card.querySelector('.card-cover').classList.remove('has-cover');
+        card.querySelector('.card-cover').classList.add('no-cover');
+      }, { once: true });
+      const faviconImage = card.querySelector('.favicon-wrap img');
+      if (faviconImage) faviconImage.addEventListener('error', () => { faviconImage.remove(); card.querySelector('.favicon-fallback').hidden = false; }, { once: true });
       linksGrid.append(card);
     });
 
@@ -288,7 +305,7 @@
 
   async function loadLinks(showLoading = true) {
     if (showLoading) setStatus('Loading shared links', 'loading');
-    const { data, error } = await client.from('links').select('id, name, url, created_at').order('created_at', { ascending: false });
+    const { data, error } = await client.from('links').select('*').order('created_at', { ascending: false });
     if (error) {
       loadFailed = true;
       setStatus('Could not sync · check setup', 'error');
@@ -320,12 +337,23 @@
     let url;
     try { url = normalizeUrl(urlInput.value); } catch (error) { notify(error.message, true); urlInput.focus(); return; }
 
+    const rawCoverUrl = coverInput.value.trim();
+    let coverUrl = '';
+    if (rawCoverUrl) {
+      try { coverUrl = normalizeUrl(rawCoverUrl); } catch (error) { notify(`Cover image: ${error.message}`, true); coverInput.focus(); return; }
+    }
     addButton.disabled = true;
     addButton.querySelector('span').textContent = 'Saving…';
-    const { error } = await client.from('links').insert({ name, url });
+    const payload = { name, url };
+    if (coverUrl) payload.cover_url = coverUrl;
+    const { error } = await client.from('links').insert(payload);
     addButton.disabled = false;
     addButton.querySelector('span').textContent = 'Add link';
     if (error) {
+      if (error.message.toLowerCase().includes('cover_url')) {
+        notify('Run the cover art column SQL in README.md, then try again.', true);
+        return;
+      }
       notify(error.message.includes('row-level security') ? 'Supabase blocked this change. Check the public insert policy in README.md.' : 'Could not save this link. Check your connection and try again.', true);
       console.error('LinkVault insert failed:', error.message);
       return;
@@ -394,15 +422,26 @@
     let url;
     try { url = normalizeUrl(editForm.elements.url.value); } catch (error) { notify(error.message, true); editForm.elements.url.focus(); return; }
 
+    const rawCoverUrl = editForm.elements.cover_url.value.trim();
+    let coverUrl = '';
+    if (rawCoverUrl) {
+      try { coverUrl = normalizeUrl(rawCoverUrl); } catch (error) { notify(`Cover image: ${error.message}`, true); editForm.elements.cover_url.focus(); return; }
+    }
     const saveButton = editForm.querySelector('.save-edit');
     saveButton.disabled = true;
     saveButton.textContent = 'Saving…';
-    const { error } = await client.from('links').update({ name, url }).eq('id', link.id);
+    const payload = { name, url };
+    if ('cover_url' in link || coverUrl) payload.cover_url = coverUrl || null;
+    const { error } = await client.from('links').update(payload).eq('id', link.id);
     if (error) {
       saveButton.disabled = false;
       saveButton.textContent = 'Save changes';
       const message = error.message.toLowerCase();
       const policyBlocked = message.includes('row-level security') || message.includes('permission denied');
+      if (message.includes('cover_url')) {
+        notify('Run the cover art column SQL in README.md, then try again.', true);
+        return;
+      }
       notify(policyBlocked ? 'Supabase is blocking edits. Run the update policy SQL from README.md.' : 'Could not update this link. Check your connection and try again.', true);
       console.error('LinkVault update failed:', error.message);
       return;
