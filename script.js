@@ -5,6 +5,7 @@
   const nameInput = document.querySelector('#link-name');
   const urlInput = document.querySelector('#link-url');
   const coverInput = document.querySelector('#link-cover-url');
+  const coverFileInput = document.querySelector('#link-cover-file');
   const addButton = document.querySelector('#add-button');
   const searchInput = document.querySelector('#search-input');
   const domainFilter = document.querySelector('#domain-filter');
@@ -141,6 +142,21 @@
     }
   }
 
+  async function uploadCover(file) {
+    if (!file) return '';
+    if (!file.type.startsWith('image/')) throw new Error('Choose an image file.');
+    if (file.size > 5 * 1024 * 1024) throw new Error('Cover images must be 5 MB or smaller.');
+    const extension = file.name.includes('.') ? file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase() : 'image';
+    const filePath = `${crypto.randomUUID()}.${extension || 'image'}`;
+    const { data, error } = await client.storage.from('game-covers').upload(filePath, file, {
+      cacheControl: '31536000',
+      contentType: file.type,
+      upsert: false
+    });
+    if (error) throw error;
+    return client.storage.from('game-covers').getPublicUrl(data.path).data.publicUrl;
+  }
+
   function renderDailyPicks() {
     dailyPicks.replaceChildren();
     const picks = links.slice(0, 3);
@@ -251,7 +267,7 @@
           <form class="edit-form" data-id="${linkId}">
             <label class="edit-field">Website name<input name="name" type="text" maxlength="100" value="${escapeText(link.name)}" required></label>
             <label class="edit-field">Website URL<input name="url" type="text" value="${escapeText(link.url)}" required></label>
-            <label class="edit-field">Game cover image URL (optional)<input name="cover_url" type="url" value="${escapeText(link.cover_url || '')}" placeholder="https://…/cover.jpg"></label>
+            <label class="edit-field cover-field">Game cover image URL<input name="cover_url" type="url" value="${escapeText(link.cover_url || '')}" placeholder="Paste image URL"><span class="upload-or">or choose from your device</span><input name="cover_file" type="file" accept="image/*" aria-label="Choose a game cover image from your device"></label>
             <div class="edit-actions"><button class="save-edit" type="submit">Save changes</button><button class="cancel-edit" type="button" data-action="cancel" data-id="${linkId}">Cancel</button></div>
           </form>`;
         linksGrid.append(card);
@@ -345,6 +361,17 @@
     addButton.disabled = true;
     addButton.querySelector('span').textContent = 'Saving…';
     const payload = { name, url };
+    try {
+      const uploadedCoverUrl = await uploadCover(coverFileInput.files[0]);
+      if (uploadedCoverUrl) coverUrl = uploadedCoverUrl;
+    } catch (error) {
+      addButton.disabled = false;
+      addButton.querySelector('span').textContent = 'Add link';
+      notify(error.message.includes('Bucket not found') || error.message.includes('row-level security')
+        ? 'Enable cover uploads with the Storage SQL in README.md, then try again.'
+        : error.message || 'Could not upload the cover image.', true);
+      return;
+    }
     if (coverUrl) payload.cover_url = coverUrl;
     const { error } = await client.from('links').insert(payload);
     addButton.disabled = false;
@@ -431,6 +458,17 @@
     saveButton.disabled = true;
     saveButton.textContent = 'Saving…';
     const payload = { name, url };
+    try {
+      const uploadedCoverUrl = await uploadCover(editForm.elements.cover_file.files[0]);
+      if (uploadedCoverUrl) coverUrl = uploadedCoverUrl;
+    } catch (error) {
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save changes';
+      notify(error.message.includes('Bucket not found') || error.message.includes('row-level security')
+        ? 'Enable cover uploads with the Storage SQL in README.md, then try again.'
+        : error.message || 'Could not upload the cover image.', true);
+      return;
+    }
     if ('cover_url' in link || coverUrl) payload.cover_url = coverUrl || null;
     const { error } = await client.from('links').update(payload).eq('id', link.id);
     if (error) {

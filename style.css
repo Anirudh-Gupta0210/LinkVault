@@ -128,6 +128,8 @@ h1 span { color: var(--green); }
 .optional-label { color: #8a8d83; font-size: 7px; letter-spacing: .7px; }
 .field input, .search-box input { color: var(--ink); font: 400 12px var(--font-body); outline: none; }
 .field input { height: 42px; padding: 0 12px; border: 1px solid #d2d0c6; border-radius: 3px; background: #fff; transition: border .2s, box-shadow .2s; }
+.field input[type="file"] { height: auto; min-width: 0; padding: 7px 8px; font-size: 9px; }
+.upload-or { color: #898b82; font-size: 8px; font-weight: 500; }
 .field input::placeholder, .search-box input::placeholder { color: #96988f; }
 .field input:focus, .search-box:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(77, 121, 87, .12); }
 .add-button { display: flex; height: 42px; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--green-deep); border-radius: 3px; background: var(--green); color: white; font: 700 11px var(--font-body); cursor: pointer; transition: background .18s, transform .18s; }
@@ -209,6 +211,7 @@ h1 span { color: var(--green); }
 .edit-form { display: grid; gap: 10px; }
 .edit-field { display: grid; gap: 5px; color: #555950; font-size: 9px; font-weight: 700; }
 .edit-field input { width: 100%; height: 36px; padding: 0 9px; border: 1px solid #d2d0c6; border-radius: 3px; background: #fff; color: var(--ink); font: 11px var(--font-body); outline: none; }
+.edit-field input[type="file"] { height: auto; padding: 7px 8px; font-size: 9px; }
 .edit-field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(77, 121, 87, .12); }
 .edit-actions { display: flex; gap: 7px; padding-top: 2px; }
 .save-edit, .cancel-edit { min-height: 32px; padding: 0 10px; border: 1px solid var(--green-deep); border-radius: 3px; font: 700 10px var(--font-body); cursor: pointer; }

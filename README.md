@@ -80,6 +80,37 @@ alter table public.links
 
 Paste a direct, publicly accessible image URL in the optional cover image field. Cover art appears in the game cards and recent picks. The app falls back to its built-in artwork when an image is unavailable.
 
+### Enable uploads from your device
+
+To upload cover images from a laptop or phone, run this SQL once in Supabase **SQL Editor**. It creates a public image bucket limited to 5 MB per file and allows visitors to view and upload images. The bucket is public so cover art can display for everyone; do not upload private images.
+
+```sql
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'game-covers',
+  'game-covers',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "Anyone can view LinkVault game covers"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'game-covers');
+
+create policy "Anyone can upload LinkVault game covers"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (bucket_id = 'game-covers');
+```
+
+Uploaded files are stored in Supabase Storage, and their public URLs are saved with the link. If you already created these policies, skip the duplicate policy statements.
+
 ## 2. Configure Supabase
 
 In the Supabase dashboard, find the project URL and public **anon** or **publishable** key under **Project Settings → API**. Put those values in `supabase.js`:
