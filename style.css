@@ -174,7 +174,7 @@ h1 span { color: var(--green); }
 .card-cover { position: relative; overflow: hidden; aspect-ratio: 2.2 / 1; margin: -15px -15px 12px; border-bottom: 1px solid #e3e0d7; background: #e3eddf; }
 .card-cover.has-cover { z-index: 0; margin-bottom: -12px; border-bottom: 0; background: var(--card); }
 .card-cover-image { display: block; width: 100%; height: 100%; object-fit: cover; }
-.card-cover.has-cover .card-cover-image { -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, #000 68%, transparent 100%); }
+.card-cover.has-cover::after { position: absolute; z-index: 1; inset: 68% 0 0; background: linear-gradient(to bottom, rgba(255, 254, 250, 0), var(--card)); content: ''; pointer-events: none; }
 .card-cover-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; color: var(--green-deep); }
 .card-cover.has-cover .card-cover-fallback { display: none; }
 .card-cover.no-cover .card-cover-fallback { display: flex; }
