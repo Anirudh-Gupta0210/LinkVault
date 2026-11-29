@@ -170,7 +170,9 @@ h1 span { color: var(--green); }
 @keyframes card-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 .link-card:hover { transform: translateY(-2px); border-color: #9bb195; box-shadow: 3px 4px 0 rgba(49, 91, 60, .09); }
 .card-cover { position: relative; overflow: hidden; aspect-ratio: 2.2 / 1; margin: -15px -15px 12px; border-bottom: 1px solid #e3e0d7; background: #e3eddf; }
+.card-cover.has-cover { margin-bottom: -12px; border-bottom: 0; background: var(--card); }
 .card-cover-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-cover.has-cover .card-cover-image { -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%); mask-image: linear-gradient(to bottom, #000 68%, transparent 100%); }
 .card-cover-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; color: var(--green-deep); }
 .card-cover.has-cover .card-cover-fallback { display: none; }
 .card-cover.no-cover .card-cover-fallback { display: flex; }
