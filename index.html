@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b14">
+  <meta name="theme-color" content="#f6f4ed">
   <meta name="description" content="A shared home for the links worth keeping. Save, find and open your team's favorite websites.">
   <title>LinkVault — Your Web Links, One Place</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
@@ -32,23 +32,27 @@
   <main id="top" class="page-shell">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR SHARED CORNER OF THE INTERNET</div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> A SHARED COLLECTION · UPDATED EVERY DAY</div>
         <h1 id="hero-title">Your web links,<br><span>one place.</span></h1>
-        <p class="hero-subtitle">Save, organise and quickly access all your favourite websites. A little less searching, a lot more finding.</p>
-        <a class="hero-cta" href="#add-link">Save your first link <span aria-hidden="true">↓</span></a>
+        <p class="hero-subtitle">A little daily ritual for the corners of the internet you want to come back to. Save a good one and share it with everyone.</p>
+        <a class="hero-cta" href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
-        <div class="hero-glow"></div>
-        <div class="vault-illustration"><div class="vault-ring"><div class="vault-core"><svg viewBox="0 0 64 64" fill="none"><path d="m26 36 12-12M22.5 39.5l-4.2 4.2a8.9 8.9 0 0 1-12.6-12.6l10.6-10.6a8.9 8.9 0 0 1 12.6 0m12.6 7.4 4.2-4.2a8.9 8.9 0 0 1 12.6 12.6L47.7 47a8.9 8.9 0 0 1-12.6 0" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div>
-        <span class="float-chip chip-one">⌘ &nbsp; All together</span><span class="float-chip chip-two">↗ &nbsp; Always in reach</span>
-        <span class="sparkle sparkle-one">✦</span><span class="sparkle sparkle-two">✧</span>
+        <div class="tile-board">
+          <div class="board-caption"><span>LINKVAULT</span><span>DAILY EDITION</span></div>
+          <div class="board-grid">
+            <span class="game-tile tile-green">↗</span><span class="game-tile tile-cream">L</span><span class="game-tile tile-blue">✦</span>
+            <span class="game-tile tile-yellow">V</span><span class="game-tile tile-green">✓</span><span class="game-tile tile-cream">+</span>
+          </div>
+          <div class="board-caption board-foot"><span>GOOD LINKS, KEPT CLOSE</span><span>01 / ∞</span></div>
+        </div>
+        <span class="float-chip chip-one">Today's good find</span><span class="float-chip chip-two">Shared with your crew</span>
       </div>
     </section>
 
     <section class="add-panel" id="add-link" aria-labelledby="add-title">
       <div class="section-heading">
-        <div><span class="section-kicker">GROW YOUR COLLECTION</span><h2 id="add-title">Save a good one.</h2></div>
+        <div><span class="section-kicker">ADD SOMETHING TO THE BOARD</span><h2 id="add-title">Save a good one.</h2></div>
         <span class="add-icon" aria-hidden="true">＋</span>
       </div>
       <form id="link-form" novalidate>
@@ -61,7 +65,7 @@
 
     <section class="collection" id="collection" aria-labelledby="collection-title">
       <div class="collection-top">
-        <div class="collection-title-wrap"><div><span class="section-kicker">THE GOOD STUFF</span><h2 id="collection-title">Your collection<span class="count-pill" id="link-count">0</span></h2></div></div>
+        <div class="collection-title-wrap"><div><span class="section-kicker">THE LINKS WE KEEP COMING BACK TO</span><h2 id="collection-title">Your collection<span class="count-pill" id="link-count">0</span></h2></div></div>
         <label class="search-box"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5"/><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="search-input" type="search" placeholder="Search your links..." aria-label="Search saved links"><kbd>⌘ K</kbd></label>
       </div>
       <div class="status-line"><span class="sync-status" id="sync-status"><span class="status-dot"></span><span id="sync-label">Connecting to shared vault</span></span><span id="results-label" class="results-label"></span></div>
