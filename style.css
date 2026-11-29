@@ -134,6 +134,7 @@ h1 span { color: var(--green); }
 .icon-button { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #777970; cursor: pointer; transition: color .16s, background .16s, border .16s; }
 .icon-button svg { width: 15px; height: 15px; }
 .icon-button.open:hover { border-color: #c4d1bd; background: #edf3e9; color: var(--green-deep); }
+.icon-button.edit:hover { border-color: #c4d1bd; background: #edf3e9; color: var(--green-deep); }
 .icon-button.delete:hover { border-color: #e4c8c3; background: #f9eeeb; color: var(--danger); }
 .icon-button:disabled { opacity: .5; cursor: wait; }
 .card-copy { min-width: 0; padding-top: 13px; }
@@ -141,6 +142,21 @@ h1 span { color: var(--green); }
 .card-domain { display: block; overflow: hidden; color: #777970; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; padding-top: 9px; border-top: 1px solid #e7e4dc; color: #85867f; font-size: 9px; }
 .visit-label { color: var(--green-deep); font-size: 9px; font-weight: 700; }
+.visit-label:hover { text-decoration: underline; text-underline-offset: 3px; }
+.is-editing { border-color: #9bb195; background: #fbfcf7; }
+.edit-card-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+.edit-card-heading .section-kicker { margin: 0; }
+.edit-cancel-x { width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 3px; background: white; color: #6f7269; font-size: 18px; line-height: 1; cursor: pointer; }
+.edit-form { display: grid; gap: 10px; }
+.edit-field { display: grid; gap: 5px; color: #555950; font-size: 9px; font-weight: 700; }
+.edit-field input { width: 100%; height: 36px; padding: 0 9px; border: 1px solid #d2d0c6; border-radius: 3px; background: #fff; color: var(--ink); font: 11px var(--font-body); outline: none; }
+.edit-field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(77, 121, 87, .12); }
+.edit-actions { display: flex; gap: 7px; padding-top: 2px; }
+.save-edit, .cancel-edit { min-height: 32px; padding: 0 10px; border: 1px solid var(--green-deep); border-radius: 3px; font: 700 10px var(--font-body); cursor: pointer; }
+.save-edit { background: var(--green); color: #fff; }
+.save-edit:hover { background: var(--green-deep); }
+.cancel-edit { border-color: var(--line-dark); background: transparent; color: #555950; }
+.save-edit:disabled { opacity: .6; cursor: wait; }
 
 .empty-state { display: flex; min-height: 220px; flex-direction: column; align-items: center; justify-content: center; padding: 25px; border: 1px dashed #c6c3b8; background: rgba(255, 254, 250, .58); text-align: center; }
 .empty-state[hidden] { display: none; }

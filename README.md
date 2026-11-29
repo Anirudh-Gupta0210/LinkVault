@@ -1,12 +1,12 @@
-# LinkVault
+﻿# LinkVault
 
-A small, responsive shared bookmark manager built with HTML, CSS, vanilla JavaScript, and Supabase. Anyone with the deployed site can view, add, and delete links. Supabase Realtime keeps open copies in sync.
+A responsive shared bookmark manager built with HTML, CSS, vanilla JavaScript, and Supabase. Visitors can view, add, edit, delete, and open saved links. Supabase Realtime keeps open copies in sync.
 
 ## Project files
 
 - `index.html` — page structure
-- `style.css` — responsive dark interface
-- `script.js` — validation, rendering, search, and database operations
+- `style.css` — responsive interface
+- `script.js` — validation, rendering, search, editing, and database operations
 - `supabase.js` — public Supabase project configuration
 
 ## 1. Create the Supabase table
@@ -38,37 +38,61 @@ create policy "Anyone can delete links"
   to anon, authenticated
   using (true);
 
-grant select, insert, delete on public.links to anon, authenticated;
+create policy "Anyone can update links"
+  on public.links for update
+  to anon, authenticated
+  using (true)
+  with check (true);
+
+grant select, insert, update, delete on public.links to anon, authenticated;
 grant usage, select on sequence public.links_id_seq to anon, authenticated;
 
 alter publication supabase_realtime add table public.links;
 ```
 
-If the final statement says the table is already in the publication, it is already configured for Realtime. These policies intentionally allow any visitor to read, add, or delete links; that is how no-login shared access works. Anyone with the site URL can change the collection. Keep the service-role key private and never put it in the browser.
+If the final statement says the table is already in the Realtime publication, it is already configured for live updates. These policies intentionally allow any visitor to read, add, edit, or delete links; that is how no-login shared access works. Anyone with the site URL can change the collection. Keep the service-role key private and never put it in the browser.
 
-## 2. Configure the frontend
+### Enable editing on an existing table
 
-In the Supabase dashboard, find the project URL and the public **anon** or **publishable** key under **Project Settings → API**. Put those values in `supabase.js`:
+If you created the `links` table using an earlier version of this SQL, run this additional SQL once in the Supabase SQL Editor to allow edits:
+
+```sql
+create policy "Anyone can update links"
+  on public.links for update
+  to anon, authenticated
+  using (true)
+  with check (true);
+
+grant update on public.links to anon, authenticated;
+```
+
+## 2. Configure Supabase
+
+In the Supabase dashboard, find the project URL and public **anon** or **publishable** key under **Project Settings → API**. Put those values in `supabase.js`:
 
 ```js
 window.LINKVAULT_SUPABASE_URL = 'https://your-project-id.supabase.co';
 window.LINKVAULT_SUPABASE_ANON_KEY = 'your-public-anon-or-publishable-key';
 ```
 
-Do not use the `service_role` or secret key. The anon/publishable key is designed for frontend use when RLS is enabled and policies are set correctly.
+Do not use the `service_role` or secret key. The public key is intended for frontend use when Row Level Security is enabled and policies are set correctly.
 
 ## 3. Run locally
 
-Serve this folder with any static web server (for example, VS Code Live Server or `npx serve .`) and open the local URL. Because the page uses Supabase from the browser, it needs internet access.
+Serve this folder with any static web server (for example, VS Code Live Server or `npx serve .`) and open the local URL. The site needs internet access to communicate with Supabase.
 
-## 4. Deploy to Vercel
+## 4. Deploy to GitHub Pages or Vercel
 
-Import this folder or Git repository into Vercel as a static project. No build command or framework is required; set the output directory to the project root. Add your Supabase values to `supabase.js` before deploying, then redeploy whenever you change them.
+For GitHub Pages, select **Settings → Pages → Deploy from a branch**, then choose `main` and `/(root)`. The website will be published from the repository root.
+
+For Vercel, import the GitHub repository as a static site. No build command or framework is required; use the project root as the output directory.
 
 ## Notes
 
 - URLs without a protocol are saved with `https://`; only HTTP and HTTPS destinations are accepted.
-- Search matches both the saved name and URL.
-- Favicons are loaded from Google's favicon endpoint and fall back to the site's initial if unavailable.
-- Database errors are reported in the interface, and details are logged in the browser console.
-- Public delete access is deliberately broad to meet the no-account requirement. If you later need stronger protection, add authentication or route writes through a trusted server function.
+- Search matches saved link names and URLs.
+- The pencil button opens an inline edit form; save or cancel your changes.
+- Both the external-link icon and **Visit site** link open the destination in a new tab.
+- Favicons use Google's favicon endpoint and fall back to the site's initial if unavailable.
+- Database errors appear in the interface, with details in the browser console.
+- Public edit and delete access is deliberately broad to meet the no-account requirement. Add authentication or use a trusted server function if you need stronger protection.

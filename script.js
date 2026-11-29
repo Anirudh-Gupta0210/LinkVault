@@ -21,6 +21,7 @@
   let client = null;
   let realtimeChannel = null;
   let loadFailed = false;
+  let editingId = null;
 
   document.querySelector('#footer-year').textContent = new Date().getFullYear();
 
@@ -68,7 +69,16 @@
   function escapeText(value) {
     const span = document.createElement('span');
     span.textContent = value;
-    return span.innerHTML;
+    return span.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function safeHref(value) {
+    try {
+      const parsed = new URL(value);
+      return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '#';
+    } catch {
+      return '#';
+    }
   }
 
   function render() {
@@ -86,16 +96,33 @@
       const dateText = link.created_at
         ? new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(link.created_at))
         : 'Saved';
+      const safeUrl = safeHref(link.url);
+      const linkId = escapeText(String(link.id));
+
+      if (String(link.id) === String(editingId)) {
+        card.classList.add('is-editing');
+        card.innerHTML = `
+          <div class="edit-card-heading"><span class="section-kicker">EDIT SAVED LINK</span><button class="edit-cancel-x" type="button" data-action="cancel" data-id="${linkId}" aria-label="Cancel editing">×</button></div>
+          <form class="edit-form" data-id="${linkId}">
+            <label class="edit-field">Website name<input name="name" type="text" maxlength="100" value="${escapeText(link.name)}" required></label>
+            <label class="edit-field">Website URL<input name="url" type="text" value="${escapeText(link.url)}" required></label>
+            <div class="edit-actions"><button class="save-edit" type="submit">Save changes</button><button class="cancel-edit" type="button" data-action="cancel" data-id="${linkId}">Cancel</button></div>
+          </form>`;
+        linksGrid.append(card);
+        return;
+      }
+
       card.innerHTML = `
         <div class="card-top">
           <span class="favicon-wrap">${favicon ? `<img src="${escapeText(favicon)}" alt="" loading="lazy">` : ''}<span class="favicon-fallback" ${favicon ? 'hidden' : ''}>${escapeText((link.name || '?').trim().charAt(0).toUpperCase())}</span></span>
           <div class="card-actions">
-            <button class="icon-button open" type="button" aria-label="Open ${escapeText(link.name)} in a new tab" title="Open link" data-action="open" data-id="${escapeText(String(link.id))}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 3.5h5v5m-.5-4.5-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 10.5v4A1.5 1.5 0 0 1 13.5 16h-9A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-            <button class="icon-button delete" type="button" aria-label="Delete ${escapeText(link.name)}" title="Delete link" data-action="delete" data-id="${escapeText(String(link.id))}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 6h11m-9.5 0 .7 10h7.6L15 6M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="icon-button edit" type="button" aria-label="Edit ${escapeText(link.name)}" title="Edit link" data-action="edit" data-id="${linkId}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m13.7 4.3 2 2m-9.9 9.9 2.9-.6 8.2-8.2a1.4 1.4 0 0 0-2-2l-8.2 8.2-.6 2.9ZM5 16.5h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <a class="icon-button open" href="${escapeText(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeText(link.name)} in a new tab" title="Open link"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M11.5 3.5h5v5m-.5-4.5-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 10.5v4A1.5 1.5 0 0 1 13.5 16h-9A1.5 1.5 0 0 1 3 14.5v-9A1.5 1.5 0 0 1 4.5 4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+            <button class="icon-button delete" type="button" aria-label="Delete ${escapeText(link.name)}" title="Delete link" data-action="delete" data-id="${linkId}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 6h11m-9.5 0 .7 10h7.6L15 6M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
         <div class="card-copy"><h3 title="${escapeText(link.name)}">${escapeText(link.name)}</h3><span class="card-domain" title="${escapeText(link.url)}">${escapeText(domainOf(link.url))}</span></div>
-        <div class="card-footer"><span>${escapeText(dateText)}</span><span class="visit-label">Visit site ↗</span></div>`;
+        <div class="card-footer"><span>${escapeText(dateText)}</span><a class="visit-label" href="${escapeText(safeUrl)}" target="_blank" rel="noopener noreferrer">Visit site ↗</a></div>`;
       const image = card.querySelector('img');
       if (image) image.addEventListener('error', () => { image.remove(); card.querySelector('.favicon-fallback').hidden = false; }, { once: true });
       linksGrid.append(card);
@@ -178,12 +205,19 @@
   });
 
   linksGrid.addEventListener('click', async (event) => {
-    const button = event.target.closest('button[data-action]');
+    const button = event.target.closest('[data-action]');
     if (!button) return;
     const link = links.find((item) => String(item.id) === button.dataset.id);
     if (!link) return;
-    if (button.dataset.action === 'open') {
-      window.open(link.url, '_blank', 'noopener,noreferrer');
+    if (button.dataset.action === 'edit') {
+      editingId = String(link.id);
+      render();
+      linksGrid.querySelector('.edit-form input[name="name"]')?.focus();
+      return;
+    }
+    if (button.dataset.action === 'cancel') {
+      editingId = null;
+      render();
       return;
     }
     if (button.dataset.action === 'delete') {
@@ -198,6 +232,37 @@
       notify('Link removed from the shared vault.');
       await loadLinks(false);
     }
+  });
+
+  linksGrid.addEventListener('submit', async (event) => {
+    const editForm = event.target.closest('.edit-form');
+    if (!editForm) return;
+    event.preventDefault();
+    if (!client) { notify('Supabase is not connected. Check the project settings first.', true); return; }
+
+    const link = links.find((item) => String(item.id) === editForm.dataset.id);
+    if (!link) return;
+    const name = editForm.elements.name.value.trim();
+    if (!name) { notify('Website name can’t be empty.', true); editForm.elements.name.focus(); return; }
+    let url;
+    try { url = normalizeUrl(editForm.elements.url.value); } catch (error) { notify(error.message, true); editForm.elements.url.focus(); return; }
+
+    const saveButton = editForm.querySelector('.save-edit');
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving…';
+    const { error } = await client.from('links').update({ name, url }).eq('id', link.id);
+    if (error) {
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save changes';
+      const message = error.message.toLowerCase();
+      const policyBlocked = message.includes('row-level security') || message.includes('permission denied');
+      notify(policyBlocked ? 'Supabase is blocking edits. Run the update policy SQL from README.md.' : 'Could not update this link. Check your connection and try again.', true);
+      console.error('LinkVault update failed:', error.message);
+      return;
+    }
+    editingId = null;
+    notify('Link updated in the shared vault.');
+    await loadLinks(false);
   });
 
   const configReady = window.LINKVAULT_SUPABASE_URL && window.LINKVAULT_SUPABASE_ANON_KEY
