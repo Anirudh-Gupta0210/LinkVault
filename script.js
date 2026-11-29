@@ -6,6 +6,10 @@
   const urlInput = document.querySelector('#link-url');
   const addButton = document.querySelector('#add-button');
   const searchInput = document.querySelector('#search-input');
+  const domainFilter = document.querySelector('#domain-filter');
+  const dateFilter = document.querySelector('#date-filter');
+  const sortFilter = document.querySelector('#sort-filter');
+  const clearFiltersButton = document.querySelector('#clear-filters');
   const linksGrid = document.querySelector('#links-grid');
   const dailyPicks = document.querySelector('#daily-picks');
   const emptyState = document.querySelector('#empty-state');
@@ -117,12 +121,60 @@
     });
   }
 
+  function updateDomainOptions() {
+    const selected = domainFilter.value;
+    const uniqueDomains = new Map();
+    links.forEach((link) => {
+      const label = domainOf(link.url);
+      uniqueDomains.set(label.toLowerCase(), label);
+    });
+
+    domainFilter.replaceChildren(new Option('All domains', ''));
+    [...uniqueDomains.entries()]
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .forEach(([value, label]) => domainFilter.add(new Option(label, value)));
+
+    domainFilter.value = uniqueDomains.has(selected) ? selected : '';
+  }
+
+  function matchesDateFilter(link, filter) {
+    if (!filter) return true;
+    if (!link.created_at) return false;
+    const created = new Date(link.created_at);
+    if (Number.isNaN(created.getTime())) return false;
+    const now = new Date();
+    if (filter === 'today') {
+      return created.getFullYear() === now.getFullYear()
+        && created.getMonth() === now.getMonth()
+        && created.getDate() === now.getDate();
+    }
+    const days = Number(filter);
+    return created >= new Date(now.getTime() - days * 24 * 60 * 60 * 1000) && created <= now;
+  }
+
   function render() {
     renderDailyPicks();
+    updateDomainOptions();
     const query = searchInput.value.trim().toLowerCase();
-    const filtered = links.filter((link) => `${link.name} ${link.url}`.toLowerCase().includes(query));
+    const selectedDomain = domainFilter.value;
+    const selectedDate = dateFilter.value;
+    const selectedSort = sortFilter.value;
+    const hasFilters = Boolean(query || selectedDomain || selectedDate || selectedSort !== 'newest');
+    const filtered = links.filter((link) => {
+      const queryMatches = `${link.name} ${link.url}`.toLowerCase().includes(query);
+      const domainMatches = !selectedDomain || domainOf(link.url).toLowerCase() === selectedDomain;
+      return queryMatches && domainMatches && matchesDateFilter(link, selectedDate);
+    });
+    filtered.sort((a, b) => {
+      if (selectedSort === 'name-asc') return a.name.localeCompare(b.name);
+      if (selectedSort === 'name-desc') return b.name.localeCompare(a.name);
+      const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return selectedSort === 'oldest' ? aTime - bTime : bTime - aTime;
+    });
     linkCount.textContent = String(links.length);
-    resultsLabel.textContent = query ? `${filtered.length} result${filtered.length === 1 ? '' : 's'}` : '';
+    resultsLabel.textContent = hasFilters ? `Showing ${filtered.length} of ${links.length} links` : '';
+    clearFiltersButton.hidden = !hasFilters;
     linksGrid.replaceChildren();
 
     filtered.forEach((link, index) => {
@@ -171,7 +223,7 @@
     linksGrid.hidden = filtered.length === 0;
     if (noMatches) {
       emptyTitle.textContent = 'No matches yet.';
-      emptyCopy.textContent = 'Try another name or URL and we’ll look through the whole collection.';
+      emptyCopy.textContent = 'Try another search or adjust the filters to see more links.';
       emptyAction.hidden = true;
     } else if (noLinks && loadFailed) {
       emptyTitle.textContent = 'We couldn’t reach the vault.';
@@ -235,6 +287,14 @@
   });
 
   searchInput.addEventListener('input', render);
+  [domainFilter, dateFilter, sortFilter].forEach((filter) => filter.addEventListener('change', render));
+  clearFiltersButton.addEventListener('click', () => {
+    searchInput.value = '';
+    domainFilter.value = '';
+    dateFilter.value = '';
+    sortFilter.value = 'newest';
+    render();
+  });
   document.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault(); searchInput.focus(); searchInput.select();

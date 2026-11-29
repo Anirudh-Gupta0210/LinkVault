@@ -91,6 +91,8 @@ For Vercel, import the GitHub repository as a static site. No build command or f
 
 - URLs without a protocol are saved with `https://`; only HTTP and HTTPS destinations are accepted.
 - Search matches saved link names and URLs.
+- Filter the collection by domain or date added, and sort by newest, oldest, or name.
+- Use **Clear filters** to reset search, date, domain, and sort controls.
 - The pencil button opens an inline edit form; save or cancel your changes.
 - Both the external-link icon and **Visit site** link open the destination in a new tab.
 - **Today’s picks** shows the three most recently saved links from the shared vault; it uses real saved links and adds no sample data.

@@ -135,6 +135,14 @@ h1 span { color: var(--green); }
 .collection-top { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .collection-title-wrap { display: flex; align-items: end; }
 .collection h2 { display: flex; align-items: center; gap: 10px; font-size: 27px; }
+.filter-row { display: flex; align-items: center; gap: 9px; margin-top: 14px; padding: 10px 0; border-top: 1px solid #e2dfd6; border-bottom: 1px solid #e2dfd6; }
+.filter-caption { margin-right: auto; color: #83867c; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.filter-field { display: flex; align-items: center; gap: 6px; color: #777970; font-size: 9px; }
+.filter-field select { height: 30px; max-width: 155px; padding: 0 24px 0 8px; border: 1px solid #d8d5ca; border-radius: 3px; background-color: var(--card); color: var(--ink); font: 10px var(--font-body); cursor: pointer; }
+.filter-field select:focus { border-color: var(--green); outline: 2px solid rgba(77, 121, 87, .12); }
+.clear-filters { padding: 6px 8px; border: 0; background: transparent; color: var(--green-deep); font: 700 9px var(--font-body); cursor: pointer; }
+.clear-filters:hover { text-decoration: underline; text-underline-offset: 3px; }
+.clear-filters[hidden] { display: none; }
 .count-pill { padding: 3px 8px; border: 1px solid #becbb8; border-radius: 3px; background: var(--green-pale); color: var(--green-deep); font: 700 10px var(--font-body); }
 .search-box { display: flex; width: min(300px, 45%); height: 39px; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--card); transition: border .2s, box-shadow .2s; }
 .search-box svg { width: 16px; flex: none; color: #74776d; }
@@ -215,6 +223,10 @@ h1 span { color: var(--green); }
   .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .add-panel { padding: 22px; }
   .collection { padding-top: 36px; }
+  .filter-row { flex-wrap: wrap; gap: 8px 12px; }
+  .filter-caption { width: 100%; flex: 1 0 100%; }
+  .filter-field { flex: 1 1 auto; justify-content: space-between; }
+  .filter-field select { max-width: 130px; }
 }
 @media (max-width: 560px) {
   .site-header, .page-shell { width: calc(100% - 32px); }
@@ -240,6 +252,9 @@ h1 span { color: var(--green); }
   .collection { padding-top: 34px; }
   .collection-top { align-items: stretch; flex-direction: column; gap: 14px; }
   .collection h2 { font-size: 25px; }
+  .filter-row { gap: 8px; }
+  .filter-field { min-width: calc(50% - 8px); flex-direction: column; align-items: stretch; gap: 4px; }
+  .filter-field select { max-width: none; width: 100%; }
   .search-box { width: 100%; }
   .status-line { min-height: 34px; }
   .links-grid { grid-template-columns: 1fr; gap: 9px; }
