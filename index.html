@@ -3,9 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f4ed">
+  <meta name="theme-color" content="#4d7957">
   <meta name="description" content="A shared home for the links worth keeping. Save, find and open your team's favorite websites.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="LinkVault">
   <title>LinkVault — Your Web Links, One Place</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
@@ -27,6 +33,7 @@
       <a href="#add-link">Add a link</a>
     </nav>
     <a class="share-badge" href="#collection"><span class="live-dot"></span> Shared space</a>
+    <button class="install-button" id="install-button" type="button" aria-label="Install LinkVault on this device"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.8v9.1m0 0 3.4-3.4M10 11.9 6.6 8.5M4 12.8v3.5h12v-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Install</span></button>
   </header>
 
   <main id="top" class="page-shell">

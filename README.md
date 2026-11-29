@@ -8,6 +8,8 @@ A responsive shared bookmark manager built with HTML, CSS, vanilla JavaScript, a
 - `style.css` — responsive interface
 - `script.js` — validation, rendering, search, editing, and database operations
 - `supabase.js` — public Supabase project configuration
+- `manifest.webmanifest` and `service-worker.js` — phone installation and offline app shell
+- `icons/` — home-screen and browser icons
 
 ## 1. Create the Supabase table
 
@@ -81,7 +83,13 @@ Do not use the `service_role` or secret key. The public key is intended for fron
 
 Serve this folder with any static web server (for example, VS Code Live Server or `npx serve .`) and open the local URL. The site needs internet access to communicate with Supabase.
 
-## 4. Deploy to GitHub Pages or Vercel
+## Install on a phone
+
+LinkVault is a Progressive Web App. On Android or a supported desktop browser, use the **Install** button or the browser menu's **Install app** option. On iPhone or iPad, open LinkVault in Safari, tap **Share**, then choose **Add to Home Screen**.
+
+The service worker caches the page shell so the app can open offline after its first visit. Adding, editing, and loading shared links still requires an internet connection to reach Supabase.
+
+## 5. Deploy to GitHub Pages or Vercel
 
 For GitHub Pages, select **Settings → Pages → Deploy from a branch**, then choose `main` and `/(root)`. The website will be published from the repository root.
 

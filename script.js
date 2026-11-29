@@ -10,6 +10,7 @@
   const dateFilter = document.querySelector('#date-filter');
   const sortFilter = document.querySelector('#sort-filter');
   const clearFiltersButton = document.querySelector('#clear-filters');
+  const installButton = document.querySelector('#install-button');
   const linksGrid = document.querySelector('#links-grid');
   const dailyPicks = document.querySelector('#daily-picks');
   const emptyState = document.querySelector('#empty-state');
@@ -27,6 +28,7 @@
   let realtimeChannel = null;
   let loadFailed = false;
   let editingId = null;
+  let deferredInstallPrompt = null;
 
   const today = new Date();
   document.querySelector('#footer-year').textContent = today.getFullYear();
@@ -43,6 +45,54 @@
       toast.classList.add('hide');
       window.setTimeout(() => toast.remove(), 220);
     }, 3400);
+  }
+
+  function isInstalled() {
+    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  }
+
+  function isAppleMobile() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  if (isInstalled()) installButton.hidden = true;
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+  });
+
+  installButton.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      notify(outcome === 'accepted' ? 'LinkVault is being installed.' : 'You can install LinkVault later from the browser menu.');
+      return;
+    }
+
+    if (isInstalled()) {
+      installButton.hidden = true;
+      notify('LinkVault is already installed.');
+    } else if (isAppleMobile()) {
+      notify('To add LinkVault on iPhone or iPad, tap Share, then Add to Home Screen.');
+    } else {
+      notify('Open your browser menu and choose Install app or Add to Home Screen.');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+    notify('LinkVault was added to your device.');
+  });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+        .catch((error) => console.error('LinkVault offline support could not start:', error));
+    });
   }
 
   function setStatus(message, state = '') {

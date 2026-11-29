@@ -60,6 +60,10 @@ h1, h2, h3, p { margin-top: 0; }
 .header-nav a, .hero-cta, .empty-action { transition: color .18s ease; }
 .header-nav a:hover, .hero-cta:hover, .empty-action:hover { color: var(--green); }
 .share-badge { display: flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--line-dark); border-radius: 3px; color: #555a51; font-size: 11px; }
+.install-button { display: flex; min-height: 36px; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--green-deep); border-radius: 3px; background: var(--green); color: #fffefa; font: 700 10px var(--font-body); cursor: pointer; transition: background .18s, transform .18s; }
+.install-button:hover { transform: translateY(-1px); background: var(--green-deep); }
+.install-button svg { width: 16px; height: 16px; }
+.install-button[hidden] { display: none; }
 .live-dot, .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 
 .page-shell { width: min(960px, calc(100% - 64px)); margin: 0 auto; }
@@ -234,7 +238,8 @@ h1 span { color: var(--green); }
   .site-header { gap: 8px; }
   .brand { font-size: 22px; }
   .header-nav { display: none; }
-  .share-badge { min-height: 36px; padding: 6px 8px; font-size: 9px; }
+  .share-badge { display: none; }
+  .install-button { min-height: 40px; }
   .hero { display: flex; min-height: 0; padding: 45px 0 34px; }
   .hero-copy { position: relative; z-index: 2; }
   h1 { font-size: 48px; }
@@ -277,7 +282,7 @@ h1 span { color: var(--green); }
   .site-header { height: 61px; }
   .brand { gap: 7px; font-size: 20px; }
   .brand-mark { width: 31px; height: 31px; }
-  .share-badge { gap: 6px; padding: 5px 7px; font-size: 8px; }
+  .install-button { gap: 5px; padding: 0 8px; font-size: 9px; }
   h1 { font-size: clamp(37px, 11.7vw, 44px); letter-spacing: -1.5px; }
   .hero { padding-top: 38px; }
   .hero-art { right: -145px; opacity: .16; }
