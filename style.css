@@ -231,9 +231,10 @@ h1 span { color: var(--green); }
 @media (max-width: 560px) {
   .site-header, .page-shell { width: calc(100% - 32px); }
   .site-header { height: 65px; }
+  .site-header { gap: 8px; }
   .brand { font-size: 22px; }
   .header-nav { display: none; }
-  .share-badge { padding: 6px 8px; font-size: 9px; }
+  .share-badge { min-height: 36px; padding: 6px 8px; font-size: 9px; }
   .hero { display: flex; min-height: 0; padding: 45px 0 34px; }
   .hero-copy { position: relative; z-index: 2; }
   h1 { font-size: 48px; }
@@ -249,6 +250,13 @@ h1 span { color: var(--green); }
   .section-heading h2 { font-size: 21px; }
   #link-form { grid-template-columns: 1fr; gap: 11px; }
   .field input, .add-button { height: 42px; }
+  .field input, .edit-field input, .search-box input { font-size: 16px; }
+  .filter-field select { min-height: 40px; font-size: 14px; }
+  .icon-button { width: 36px; height: 36px; }
+  .card-actions { gap: 2px; }
+  .visit-label { display: inline-flex; min-height: 36px; align-items: center; font-size: 10px; }
+  .add-button { min-height: 46px; }
+  .save-edit, .cancel-edit { min-height: 40px; flex: 1; }
   .collection { padding-top: 34px; }
   .collection-top { align-items: stretch; flex-direction: column; gap: 14px; }
   .collection h2 { font-size: 25px; }
@@ -263,6 +271,25 @@ h1 span { color: var(--green); }
   .site-footer { margin-top: 36px; }
   .toast-region { right: 12px; bottom: 12px; }
   .empty-state { min-height: 205px; padding: 20px; }
+}
+@media (max-width: 380px) {
+  .site-header, .page-shell { width: calc(100% - 28px); }
+  .site-header { height: 61px; }
+  .brand { gap: 7px; font-size: 20px; }
+  .brand-mark { width: 31px; height: 31px; }
+  .share-badge { gap: 6px; padding: 5px 7px; font-size: 8px; }
+  h1 { font-size: clamp(37px, 11.7vw, 44px); letter-spacing: -1.5px; }
+  .hero { padding-top: 38px; }
+  .hero-art { right: -145px; opacity: .16; }
+  .eyebrow { letter-spacing: .65px; }
+  .daily-heading { align-items: start; }
+  .daily-heading h2 { font-size: 25px; }
+  .day-stamp { padding-top: 19px; font-size: 9px; }
+  .filter-field { min-width: calc(50% - 6px); }
+  .filter-field select { padding-right: 18px; font-size: 13px; }
+  .card-actions { gap: 0; }
+  .icon-button { width: 34px; height: 38px; }
+  .site-footer { gap: 12px; font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
