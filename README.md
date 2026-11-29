@@ -93,6 +93,7 @@ For Vercel, import the GitHub repository as a static site. No build command or f
 - Search matches saved link names and URLs.
 - The pencil button opens an inline edit form; save or cancel your changes.
 - Both the external-link icon and **Visit site** link open the destination in a new tab.
+- **Today’s picks** shows the three most recently saved links from the shared vault; it uses real saved links and adds no sample data.
 - Favicons use Google's favicon endpoint and fall back to the site's initial if unavailable.
 - Database errors appear in the interface, with details in the browser console.
 - Public edit and delete access is deliberately broad to meet the no-account requirement. Add authentication or use a trusted server function if you need stronger protection.

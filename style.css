@@ -86,6 +86,33 @@ h1 span { color: var(--green); }
 .chip-one { top: 34px; right: 0; transform: rotate(-3deg); }
 .chip-two { bottom: 29px; left: 0; transform: rotate(2deg); }
 
+.daily-section { margin: 3px 0 31px; padding: 22px 0 25px; border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); }
+.daily-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.daily-heading h2 { margin: 0; font: 400 30px/1.15 var(--font-display); }
+.day-stamp { padding-bottom: 4px; color: var(--muted); font-size: 10px; }
+.daily-intro { margin: 6px 0 15px; color: #777970; font-size: 10px; }
+.daily-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.daily-card { display: grid; min-width: 0; min-height: 94px; grid-template-columns: 24px 42px minmax(0, 1fr) 18px; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-top: 3px solid var(--green); background: var(--card); transition: transform .18s, box-shadow .18s, border-color .18s; }
+.daily-card-2 { border-top-color: #cfad42; }
+.daily-card-3 { border-top-color: var(--blue); }
+.daily-card:hover { transform: translateY(-2px); border-color: #aab9a2; box-shadow: 3px 4px 0 rgba(32, 35, 31, .07); }
+.daily-number { color: #8d9086; font: 15px var(--font-display); }
+.daily-thumb { display: grid; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid #e3e0d7; background: #f4f2eb; color: var(--green-deep); font: 23px var(--font-display); }
+.daily-thumb img { width: 22px; height: 22px; object-fit: contain; }
+.daily-initial[hidden] { display: none; }
+.daily-card-copy { display: grid; min-width: 0; gap: 2px; }
+.daily-tag { color: var(--green-deep); font-size: 7px; font-weight: 700; letter-spacing: .9px; }
+.daily-card-2 .daily-tag { color: #8a7022; }
+.daily-card-3 .daily-tag { color: #59748e; }
+.daily-card-copy strong { overflow: hidden; font: 17px/1.15 var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
+.daily-card-copy small { overflow: hidden; color: #777970; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.daily-arrow { color: var(--green-deep); font-size: 14px; }
+.daily-empty { display: flex; min-height: 80px; align-items: center; gap: 13px; padding: 13px; border: 1px dashed #c6c3b8; background: rgba(255, 254, 250, .6); }
+.daily-empty-tile { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border: 1px solid #bac8b3; background: var(--green-pale); color: var(--green-deep); font: 25px var(--font-display); }
+.daily-empty strong { font: 17px var(--font-display); }
+.daily-empty p { margin: 2px 0 0; color: #777970; font-size: 10px; }
+.daily-empty a { color: var(--green-deep); font-weight: 700; }
+
 .add-panel { padding: 24px 27px 19px; border: 1px solid var(--line-dark); border-top: 3px solid var(--ink); background: rgba(255, 254, 250, .86); scroll-margin-top: 20px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
 .section-kicker { display: block; margin-bottom: 5px; color: var(--muted); font-size: 8px; letter-spacing: 1.15px; }
@@ -181,6 +208,10 @@ h1 span { color: var(--green); }
   .site-header, .page-shell { width: calc(100% - 40px); }
   .hero { min-height: 340px; grid-template-columns: 1.05fr .85fr; gap: 8px; padding: 38px 0 31px; }
   .hero-art { transform: scale(.88); }
+  .daily-picks { gap: 7px; }
+  .daily-card { grid-template-columns: 18px 34px minmax(0, 1fr) 14px; gap: 7px; padding: 9px; }
+  .daily-thumb { width: 34px; height: 34px; }
+  .daily-card-copy strong { font-size: 15px; }
   .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .add-panel { padding: 22px; }
   .collection { padding-top: 36px; }
@@ -198,6 +229,11 @@ h1 span { color: var(--green); }
   .hero-art { position: absolute; top: 0; right: -115px; width: 280px; opacity: .23; transform: scale(.78); pointer-events: none; }
   .eyebrow { font-size: 8px; letter-spacing: .9px; }
   .add-panel { padding: 20px 17px 17px; }
+  .daily-section { margin-bottom: 25px; padding: 19px 0 21px; }
+  .daily-heading h2 { font-size: 27px; }
+  .daily-picks { grid-template-columns: 1fr; gap: 8px; }
+  .daily-card { min-height: 76px; grid-template-columns: 24px 42px minmax(0, 1fr) 18px; gap: 10px; padding: 10px 12px; }
+  .daily-thumb { width: 42px; height: 42px; }
   .section-heading h2 { font-size: 21px; }
   #link-form { grid-template-columns: 1fr; gap: 11px; }
   .field input, .add-button { height: 42px; }

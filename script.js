@@ -7,6 +7,7 @@
   const addButton = document.querySelector('#add-button');
   const searchInput = document.querySelector('#search-input');
   const linksGrid = document.querySelector('#links-grid');
+  const dailyPicks = document.querySelector('#daily-picks');
   const emptyState = document.querySelector('#empty-state');
   const emptyTitle = document.querySelector('#empty-title');
   const emptyCopy = document.querySelector('#empty-copy');
@@ -23,7 +24,11 @@
   let loadFailed = false;
   let editingId = null;
 
-  document.querySelector('#footer-year').textContent = new Date().getFullYear();
+  const today = new Date();
+  document.querySelector('#footer-year').textContent = today.getFullYear();
+  const dayStamp = document.querySelector('#day-stamp');
+  dayStamp.dateTime = today.toISOString();
+  dayStamp.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(today);
 
   function notify(message, isError = false) {
     const toast = document.createElement('div');
@@ -81,7 +86,39 @@
     }
   }
 
+  function renderDailyPicks() {
+    dailyPicks.replaceChildren();
+    const picks = links.slice(0, 3);
+    if (picks.length === 0) {
+      dailyPicks.innerHTML = `
+        <div class="daily-empty">
+          <span class="daily-empty-tile">+</span>
+          <div><strong>Your first pick is waiting.</strong><p>Save a link and it will appear here for the whole group. <a href="#add-link">Add a link ↗</a></p></div>
+        </div>`;
+      return;
+    }
+
+    picks.forEach((link, index) => {
+      const favicon = faviconUrl(link.url);
+      const card = document.createElement('a');
+      card.className = `daily-card daily-card-${index + 1}`;
+      card.href = safeHref(link.url);
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+      card.setAttribute('aria-label', `Open ${link.name} in a new tab`);
+      card.innerHTML = `
+        <span class="daily-number">0${index + 1}</span>
+        <span class="daily-thumb">${favicon ? `<img src="${escapeText(favicon)}" alt="" loading="lazy">` : ''}<span class="daily-initial" ${favicon ? 'hidden' : ''}>${escapeText((link.name || '?').trim().charAt(0).toUpperCase())}</span></span>
+        <span class="daily-card-copy"><span class="daily-tag">RECENT FIND</span><strong>${escapeText(link.name)}</strong><small>${escapeText(domainOf(link.url))}</small></span>
+        <span class="daily-arrow" aria-hidden="true">↗</span>`;
+      const image = card.querySelector('img');
+      if (image) image.addEventListener('error', () => { image.remove(); card.querySelector('.daily-initial').hidden = false; }, { once: true });
+      dailyPicks.append(card);
+    });
+  }
+
   function render() {
+    renderDailyPicks();
     const query = searchInput.value.trim().toLowerCase();
     const filtered = links.filter((link) => `${link.name} ${link.url}`.toLowerCase().includes(query));
     linkCount.textContent = String(links.length);
