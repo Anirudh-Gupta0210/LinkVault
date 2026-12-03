@@ -1,6 +1,6 @@
 {
-  "name": "LinkVault — Daily Games",
-  "short_name": "LinkVault",
+  "name": "DailyGrid",
+  "short_name": "DailyGrid",
   "description": "A shared home for your favorite daily games.",
   "id": "./",
   "start_url": "./",
