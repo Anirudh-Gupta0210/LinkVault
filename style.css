@@ -253,7 +253,8 @@ h1 span { color: var(--green); }
 
 @media (max-width: 760px) {
   .site-header, .page-shell { width: calc(100% - 40px); }
-  .hero { min-height: 340px; grid-template-columns: 1.05fr .85fr; gap: 8px; padding: 38px 0 31px; }
+  .hero { min-height: 340px; grid-template-columns: minmax(0, 1.05fr) minmax(0, .85fr); gap: 8px; padding: 38px 0 31px; }
+  h1 { font-size: clamp(36px, 6vw, 48px); }
   .hero-art { transform: scale(.88); }
   .daily-picks { gap: 7px; }
   .daily-card { grid-template-columns: 18px 34px minmax(0, 1fr) 14px; gap: 7px; padding: 9px; }
@@ -273,7 +274,9 @@ h1 span { color: var(--green); }
   .site-header { height: 65px; }
   .site-header { gap: 8px; }
   .brand { font-size: 22px; }
-  .header-nav { display: none; }
+  .site-header { height: auto; min-height: 65px; flex-wrap: wrap; padding-block: 8px; }
+  .brand { margin-right: auto; }
+  .header-nav { display: flex; order: 3; flex: 0 0 100%; justify-content: center; gap: 32px; min-height: 34px; border-top: 1px solid var(--line); color: #555a51; }
   .share-badge { display: none; }
   .install-button { min-height: 44px; }
   .hero { display: flex; min-height: 0; padding: 45px 0 34px; }
